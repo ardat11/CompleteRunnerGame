@@ -11,6 +11,7 @@ TagManager:
   - HigherFR
   - Enemy
   - OurBullet
+  - EnemyBullet
   - FinishLine
   layers:
   - Default

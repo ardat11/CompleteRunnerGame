@@ -1,52 +1,44 @@
-using System.Collections;
-using System.Collections.Generic;
+using Runner;
 using TMPro;
 using UnityEngine;
 
 public class StartDelay : MonoBehaviour
 {
+    [SerializeField] private float startcounter;
+    [SerializeField] private TMP_Text startcounterText;
+    [SerializeField] private Transform player;
+    [SerializeField] private DynamicJoystick joystick;
+    private RunSession session;
+    private HealthManager health;
+    private int lastNumber = -1;
 
-    public static StartDelay instance;
-    public float startcounter;
-    public TMP_Text startcounterText;
-    public TMP_Text Touchtext;
-    public bool gameon = false;
-    public bool runit = false;
     private void Awake()
     {
-        instance = this;
+        health = player.GetComponent<HealthManager>();
+        var score = GetComponent<ScoreManager>();
+        var weapon = player.GetComponent<CreateBullet>();
+        session = new RunSession(health.health, score.score, weapon.firerate);
+        player.GetComponent<PlayerMovement>().Bind(session, joystick);
+        player.GetComponentInChildren<CollissionManager>().Bind(session, score, health, joystick);
+        score.Show(session.Score);
     }
 
+    public void Begin() => session.Begin(startcounter);
 
     private void Update()
-    {   
-        
-        if (runit)
+    {
+        if (session.Phase != RunPhase.Countdown) return;
+        session.Advance(Time.deltaTime);
+        if (session.Running)
         {
-            if (gameon != true)
-            {
-                startcounter -= Time.deltaTime;
-            }
-            if (startcounter > 0.6)
-            {
-
-                startcounterText.text = "    " + startcounter.ToString("F0");
-
-            }
-            else if (startcounter <= 0)
-            {
-                startcounterText.text = "Start!";
-            }
-
-            if (startcounter <= -1)
-            {
-                startcounterText.text = null;
-                gameon = true;
-                runit = false;
-                HealthManager.instance.Animator.SetBool("Run", true);
-                
-            }
-
+            startcounterText.text = "";
+            health.SetRunning(true);
+            return;
         }
+
+        int number = Mathf.Max(0, Mathf.CeilToInt(session.SecondsLeft));
+        if (number == lastNumber) return;
+        lastNumber = number;
+        startcounterText.text = number == 0 ? "Start!" : number.ToString();
     }
 }

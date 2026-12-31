@@ -657,6 +657,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Touchtext: {fileID: 725032392}
+  countdown: {fileID: 1861713038}
 --- !u!4 &153318583
 Transform:
   m_ObjectHideFlags: 0
@@ -4287,12 +4288,8 @@ MonoBehaviour:
     type: 3}
   joystickbg: {fileID: 4848835904777731140, guid: 3f2454c8fec55fb409174d5a589ffaf5,
     type: 3}
-  currentjoybg: {fileID: 0}
-  currentJoystick: {fileID: 0}
-  bugdiff: {x: -540, y: -950}
-  touchingScreen: 0
-  horinput: 0
-  joysize: 50
+  canvas: {fileID: 1262971129}
+  joysize: 100
 --- !u!114 &963194232
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7430,9 +7427,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startcounter: 3.5
   startcounterText: {fileID: 820740143}
-  Touchtext: {fileID: 725032392}
-  gameon: 0
-  runit: 0
+  player: {fileID: 543450653473552046}
+  joystick: {fileID: 963194231}
 --- !u!114 &1861713039
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7448,6 +7444,7 @@ MonoBehaviour:
   score: 0
   scoretext: {fileID: 696720410}
   loweranim: {fileID: 1488005517}
+  scorePanel: {fileID: 1401526095}
 --- !u!1 &1881664686
 GameObject:
   m_ObjectHideFlags: 0

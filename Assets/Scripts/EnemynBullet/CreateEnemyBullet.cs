@@ -1,59 +1,24 @@
-using System.Collections;
-using System.Collections.Generic;
+using Runner;
 using UnityEngine;
 
 public class CreateEnemyBullet : MonoBehaviour
 {
-    public static CreateEnemyBullet instance;
-    public GameObject bullet;
-    public bool onsight;
-    public Transform Player;
-
+    [SerializeField] private GameObject bullet;
+    [SerializeField] private Transform Player;
     [SerializeField] private float limit = 40;
-    [SerializeField] private float diff;
+    private readonly ShotClock clock = new ShotClock();
+    private PlayerMovement target;
+
     private void Awake()
     {
-        instance = this;
+        if (Player != null) target = Player.GetComponent<PlayerMovement>();
     }
-    private void Start()
-    {
-        
-
-        InvokeRepeating("BulletSpawn", 0f, 1f);
-
-
-    }
-
-    private void BulletSpawn()
-    {
-        if (onsight && StartDelay.instance.gameon)
-        {
-            Instantiate(bullet, new Vector3(transform.position.x, transform.position.y + 1, transform.position.z), Quaternion.Euler(new Vector3(-90f, 0, 0)));
-        }
-        print("çalýþtým la");
-    }
-
-
-    
 
     private void Update()
     {
-        diff = transform.position.z - Player.position.z;
-
-        if (diff < limit && diff > 0)
-        {
-            print("aaaa");
-            onsight = true;
-
-        }
-        else if (diff < 0)
-        {
-            onsight = false;
-        }
-
+        if (target == null || target.Session == null || !target.Session.Running) return;
+        if (!RunnerRules.InRange(transform.position.z - Player.position.z, limit)) return;
+        if (clock.Tick(Time.deltaTime, 1f))
+            Bullet.Fire(bullet, transform.position, -90f, target.Session);
     }
-
-
-
-
 }

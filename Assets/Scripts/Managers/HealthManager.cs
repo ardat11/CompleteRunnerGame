@@ -1,48 +1,18 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 public class HealthManager : MonoBehaviour
 {
-    public static HealthManager instance;
-    public int health;
-    public GameObject LosePanel;
-    public TMP_Text LoseScoreText;
-    public Animator Animator;
+    [Min(1)] public int health;
+    [SerializeField] private GameObject LosePanel;
+    [SerializeField] private TMP_Text LoseScoreText;
+    [SerializeField] private Animator Animator;
 
-    private void Awake()
+    public void SetRunning(bool running) => Animator.SetBool("Run", running);
+
+    public void ShowLoss(int score)
     {
-
-        instance = this;
+        LoseScoreText.text = "Skor: " + score;
+        LosePanel.SetActive(true);
     }
-
-
-    public void healthgain()
-    {
-        health++;
-
-        // Canvas üzerinde düzenlemeler yapýlacak.
-
-    }
-
-
-    public void healthlose()
-    {
-        health--;
-        if (health == 0)
-        {
-            LosePanel.SetActive(true);
-            StartDelay.instance.gameon = false;
-
-            LoseScoreText.text = "Skor: " + ScoreManager.instance.score;
-            Animator.SetBool("Run", false);
-        }
-    }
-
-
-
-
-
-
 }

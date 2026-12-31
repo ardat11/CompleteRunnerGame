@@ -1,104 +1,75 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class DynamicJoystick : MonoBehaviour
 {
-    public static DynamicJoystick instance;
+    [SerializeField] private GameObject joystickPrefab;
+    [SerializeField] private GameObject joystickbg;
+    [SerializeField] private RectTransform canvas;
+    [SerializeField, Min(1)] private float joysize = 100;
 
-    public GameObject joystickPrefab;
-    public GameObject joystickbg;
+    private Transform handle;
+    private Transform background;
+    private Vector2 origin;
+    private bool dragging;
+    private int fingerId;
 
-    public GameObject currentjoybg;
-    public GameObject currentJoystick;
-    public Vector2 bugdiff;
-   
-    public bool touchingScreen = false;
-
-    private Vector3 startpos;
-
-    private float minX;
-    private float maxX;
-    private float minY;
-    private float maxY;
-    public float horinput;
-
-
-    [SerializeField] private float joysize;
-    private void Awake()
+    public float ReadHorizontal()
     {
-        instance = this;
-    }
-    void Update()
-    {
-        if (StartDelay.instance.gameon)
+        if (!TryPointer(out Vector2 screen) ||
+            !RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screen, null, out var point))
         {
-            if (Input.touchCount > 0)
-            {
-                print("dokunma algýlandý");
-                if (Input.GetTouch(0).phase == TouchPhase.Began)
-                {
-                    print("oluþturacaðým");
-
-                    currentjoybg = Instantiate(joystickbg, Input.GetTouch(0).position + bugdiff, Quaternion.identity);
-                    currentJoystick = Instantiate(joystickPrefab, Input.GetTouch(0).position, Quaternion.identity);
-
-                    startpos = currentJoystick.transform.position;
-                    maxX = startpos.x + 100;
-                    minX = startpos.x - 100;
-                    minY = startpos.y - 100;
-                    maxY = startpos.y + 100;
-                    currentJoystick.transform.SetParent(GameObject.Find("RealCanvas").transform, false);
-
-                    currentjoybg.transform.SetParent(GameObject.Find("RealCanvas").transform, false);
-                    currentjoybg.transform.SetSiblingIndex(0);
-                }
-                touchingScreen = true;
-            }
-            else
-            {
-
-                if (touchingScreen)
-                {
-
-                    if (currentJoystick != null)
-                    {
-                        Destroy(currentJoystick);
-                        Destroy(currentjoybg);
-                        PlayerMovement.instance.hordirection = 0;
-                    }
-                    touchingScreen = false;
-                }
-            }
-
-
-            if (touchingScreen)
-            {
-                currentJoystick.transform.position = Input.GetTouch(0).position;
-
-                Vector3 currentposition = currentJoystick.transform.position;
-
-                float x = currentposition.x;
-                float y = currentposition.y;
-
-                x = Mathf.Clamp(x, minX, maxX);
-                y = Mathf.Clamp(y, minY, maxY);
-
-                currentJoystick.transform.position = new Vector3(x, y, currentJoystick.transform.position.z);
-
-                float diff = x - startpos.x;
-
-                horinput = 2f * ((x - minX) / (maxX - minX)) - 1f;
-                PlayerMovement.instance.hordirection = horinput;
-
-
-
-
-
-
-            }
-
-
+            ResetInput();
+            return 0;
         }
-    
+
+        if (!dragging)
+        {
+            if (handle == null)
+            {
+                background = Instantiate(joystickbg, canvas, false).transform;
+                handle = Instantiate(joystickPrefab, canvas, false).transform;
+            }
+            origin = point;
+            background.localPosition = origin;
+            background.gameObject.SetActive(true);
+            handle.gameObject.SetActive(true);
+            dragging = true;
+        }
+
+        float radius = Mathf.Max(1, joysize);
+        Vector2 offset = Vector2.ClampMagnitude(point - origin, radius);
+        handle.localPosition = origin + offset;
+        return offset.x / radius;
+    }
+
+    private bool TryPointer(out Vector2 position)
+    {
+        position = default;
+        if (Input.touchCount == 0)
+        {
+            if (!Input.GetMouseButton(0) || (dragging && fingerId != -1)) return false;
+            fingerId = -1;
+            position = Input.mousePosition;
+            return true;
+        }
+
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch touch = Input.GetTouch(i);
+            if (dragging && touch.fingerId != fingerId) continue;
+            if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled) continue;
+            fingerId = touch.fingerId;
+            position = touch.position;
+            return true;
+        }
+        return false;
+    }
+
+    public void ResetInput()
+    {
+        if (!dragging) return;
+        dragging = false;
+        handle.gameObject.SetActive(false);
+        background.gameObject.SetActive(false);
     }
 }

@@ -1,69 +1,46 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Net.NetworkInformation;
+using Runner;
 using TMPro;
 using UnityEngine;
 
 public class CollissionManager : MonoBehaviour
 {
+    [SerializeField] private GameObject WinPanel;
+    [SerializeField] private TMP_Text winscoretext;
+    private RunSession session;
+    private ScoreManager score;
+    private HealthManager health;
+    private DynamicJoystick joystick;
 
-    public GameObject WinPanel;
-    public TMP_Text winscoretext;
+    public void Bind(RunSession run, ScoreManager scoreView, HealthManager healthView, DynamicJoystick controls)
+    {
+        session = run;
+        score = scoreView;
+        health = healthView;
+        joystick = controls;
+    }
 
     private void OnTriggerEnter(Collider other)
     {
-       
-        if(other.gameObject.CompareTag("FinishLine"))
+        if (session == null || !other.gameObject.activeInHierarchy || !session.TryApply(other.tag)) return;
+
+        if (session.Phase != RunPhase.Won)
         {
-            
-            WinPanel.SetActive(true);
-            HealthManager.instance.Animator.SetBool("Run", false);
-            winscoretext.text = ScoreManager.instance.score.ToString();
-            StartDelay.instance.gameon = false;
-            Destroy(DynamicJoystick.instance.currentjoybg);
-            Destroy(DynamicJoystick.instance.currentJoystick);
-            Destroy(ScoreManager.instance.scoretext.transform.parent.gameObject);
-            return;
-        }
-        
-        if(other.gameObject.CompareTag("OurBullet"))
-        {
-            return;
-        }
-        if (other.gameObject.CompareTag("Coin"))
-        {
-            
-            ScoreManager.instance.ScoreUp(1);
-
-        }
-
-        if (other.gameObject.CompareTag("HigherCoin"))
-        {
-            
-            ScoreManager.instance.ScoreMult(2);
-
-
-        }
-
-        if (other.gameObject.CompareTag("LowerCoin"))
-        {
-           
-           ScoreManager.instance.ScoreDown(10);
-
-        }
-
-        if (other.gameObject.CompareTag("HigherFR"))
-        {
-            
-            CreateBullet.instance.FireRateMultiplier(0.5f);
-
-        }
-
-        if (other.gameObject.CompareTag("Enemy"))
-        {
-            ScoreManager.instance.ScoreDown(10);
-        }
+            other.gameObject.SetActive(false);
             Destroy(other.gameObject);
-    
+        }
+
+        if (score.score != session.Score) score.Show(session.Score);
+        health.health = session.Health;
+        if (session.Running) return;
+
+        health.SetRunning(false);
+        joystick.ResetInput();
+        score.Hide();
+        if (session.Phase == RunPhase.Won)
+        {
+            winscoretext.text = session.Score.ToString();
+            WinPanel.SetActive(true);
+        }
+        else health.ShowLoss(session.Score);
     }
 }

@@ -1,40 +1,24 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
-    public static EnemyHealth instance;
+    [SerializeField, Min(1)] private int health;
+    [SerializeField] private TMP_Text healthtext;
 
-    
-    public int health;
-    public TMP_Text healthtext;
+    private void Start() => healthtext.text = health.ToString();
 
-    private void Awake()
+    private void OnTriggerEnter(Collider other)
     {
-        instance = this;
-    }
-    public void healthlose()
-    {
+        if (health <= 0 || !other.CompareTag("OurBullet")) return;
+        if (!other.TryGetComponent<Bullet>(out var shot) || !shot.TryConsume()) return;
+
         health--;
         healthtext.text = health.ToString();
         if (health == 0)
         {
+            gameObject.SetActive(false);
             Destroy(gameObject);
-
-            
-            
-        }
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.gameObject.CompareTag("OurBullet"))
-        {
-            healthlose();
-            Destroy(other.gameObject);
-
         }
     }
 }

@@ -1,59 +1,19 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 public class ScoreManager : MonoBehaviour
-{   
-
-    public static ScoreManager instance;
+{
     public int score;
-    public TMP_Text scoretext;
-    public GameObject loweranim;
+    [SerializeField] private TMP_Text scoretext;
+    [SerializeField] private GameObject loweranim;
+    [SerializeField] private GameObject scorePanel;
 
-    private void Awake()
+    public void Show(int value)
     {
-        instance = this;
+        if (value < score) loweranim.SetActive(true);
+        score = value;
+        scoretext.text = value.ToString();
     }
 
-
-
-
-    public void ScoreUp(int a)
-    {
-            score+=a;
-        ScoretextUpdate();
-        print("paraya deðdin");
-    }
-
-    public void ScoreDown(int a)
-    {
-        for (int i = 0; i < a; i++)
-        {
-            score--;
-        }
-        ScoretextUpdate();
-        loweranim.SetActive(true);
-    }
-
-    public void ScoreMult(int a)
-    {
-        if (score > 0)
-        {
-            score *= a;
-        }
-
-        else
-        {
-            score /= a;
-        }
-        ScoretextUpdate();
-
-    }
-
-    public void ScoretextUpdate()
-    {
-        scoretext.text = score.ToString();
-    }
-
+    public void Hide() => scorePanel.SetActive(false);
 }

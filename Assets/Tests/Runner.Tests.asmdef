@@ -1,0 +1,6 @@
+{
+    "name": "Runner.Tests",
+    "references": ["Runner.Core"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,20 +1,16 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 public class TaptoStart : MonoBehaviour
 {
-    [SerializeField] public TMP_Text Touchtext;
+    [SerializeField] private TMP_Text Touchtext;
+    [SerializeField] private StartDelay countdown;
 
     private void Update()
     {
-        if (Input.touchCount > 0)
-        {
-            Touchtext.text = null;
-            StartDelay.instance.runit = true;
-            Destroy(gameObject);
-        }
+        if (Input.touchCount == 0 && !Input.GetMouseButtonDown(0)) return;
+        Touchtext.text = "";
+        countdown.Begin();
+        enabled = false;
     }
-    
 }
