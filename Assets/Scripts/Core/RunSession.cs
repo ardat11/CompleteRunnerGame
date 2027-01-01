@@ -42,15 +42,15 @@ namespace Runner
             switch (tag)
             {
                 case "Coin":
-                    Score++;
+                    if (Score < int.MaxValue) Score++;
                     break;
                 case "HigherCoin":
                     // The boost also helps a player with a negative balance.
-                    Score = Score > 0 ? Score * 2 : Score / 2;
+                    Score = Score > 0 ? (int)Math.Min(int.MaxValue, 2L * Score) : Score / 2;
                     break;
                 case "LowerCoin":
                 case "Enemy":
-                    Score -= 10;
+                    Score = (int)Math.Max(int.MinValue, Score - 10L);
                     break;
                 case "HigherFR":
                     ShotInterval = Math.Max(0.05f, ShotInterval / 2);

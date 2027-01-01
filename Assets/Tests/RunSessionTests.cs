@@ -119,4 +119,15 @@ public class RunSessionTests
     {
         Assert.AreEqual(expected, RunnerRules.MoveSideways(x, input, 8, 0.5f, -10, 10));
     }
+
+    [TestCase("HigherCoin", 1500000000, int.MaxValue)]
+    [TestCase("Coin", int.MaxValue, int.MaxValue)]
+    [TestCase("Enemy", int.MinValue, int.MinValue)]
+    [TestCase("LowerCoin", int.MinValue + 9, int.MinValue)]
+    public void ScoreCannotWrapAround(string tag, int initial, int expected)
+    {
+        var run = Running(score: initial);
+        Assert.IsTrue(run.TryApply(tag));
+        Assert.AreEqual(expected, run.Score);
+    }
 }
